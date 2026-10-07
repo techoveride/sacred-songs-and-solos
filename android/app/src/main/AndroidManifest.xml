@@ -35,6 +35,6 @@
             android:value="2" />
        <meta-data
            android:name="com.google.android.gms.ads.APPLICATION_ID"
-           android:value="ca-app-pub-2165165254805026~3278444117" />
+           android:value="ca-app-pub-8002379469251044~9542582511" />
     </application>
 </manifest>

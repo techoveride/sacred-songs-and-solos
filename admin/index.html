@@ -107,7 +107,21 @@
         </div>
         <div>
           <h1 class="brand-title">Hymn Book <span>Studio</span></h1>
-          <p class="brand-subtitle">Remote Catalog & Lyric CMS</p>
+          <p class="brand-subtitle" id="brandAppSubtitle">Multi-App Catalog CMS</p>
+        </div>
+      </div>
+
+      <!-- App Switcher: Sacred Songs & Solos vs Littafin Waƙoƙi -->
+      <div class="app-switcher-wrapper">
+        <label for="appSelector" class="app-switcher-label">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          <span>Hymnal:</span>
+        </label>
+        <div class="app-select-container">
+          <select id="appSelector" class="app-select" title="Switch between Sacred Songs & Solos and Littafin Waƙoƙi">
+            <option value="sss">📖 Sacred Songs &amp; Solos (SSS)</option>
+            <option value="wakoki">📕 Littafin Waƙoƙi (LW)</option>
+          </select>
         </div>
       </div>
 
@@ -386,12 +400,12 @@ Summer and winter, and springtime and harvest..."></textarea>
 
         <div class="export-stats-row">
           <span>Hymns included: <strong id="exportCount">0</strong></span>
-          <span>Output format: <strong>Standard HymnSync Manifest</strong></span>
+          <span>Target App: <strong id="exportTargetApp" class="text-amber">Sacred Songs &amp; Solos</strong></span>
         </div>
 
         <div class="code-preview-box">
           <div class="code-preview-header">
-            <span>hymn_updates.json</span>
+            <span id="exportFilenameHeader">hymn_updates.json</span>
             <button id="btnCopyJson" class="btn btn-secondary btn-xs">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
               Copy to Clipboard
@@ -404,7 +418,7 @@ Summer and winter, and springtime and harvest..."></textarea>
       <div class="modal-footer">
         <button id="btnDownloadJson" class="btn btn-primary">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-          Download hymn_updates.json
+          <span id="btnDownloadJsonText">Download hymn_updates.json</span>
         </button>
         <button class="btn btn-ghost" id="btnCancelExport">Close</button>
       </div>
@@ -419,7 +433,7 @@ Summer and winter, and springtime and harvest..."></textarea>
       <div class="modal-header">
         <div>
           <h3 class="modal-title">Import Hymns Catalog</h3>
-          <p class="modal-subtitle">Load from existing <code>sample_hymn_updates.json</code> or paste JSON</p>
+          <p class="modal-subtitle">Importing hymns into: <strong id="importTargetApp" class="text-amber">Sacred Songs &amp; Solos</strong></p>
         </div>
         <button class="btn-close-modal" id="btnCloseImportModal">&times;</button>
       </div>
@@ -463,63 +477,166 @@ Summer and winter, and springtime and harvest..."></textarea>
       <div class="modal-header">
         <div>
           <h3 class="modal-title">How to Publish Hymn Updates Live</h3>
-          <p class="modal-subtitle">Follow these 3 easy steps to deploy updates to all mobile app users</p>
+          <p class="modal-subtitle">Instructions for Sacred Songs &amp; Solos and Littafin Waƙoƙi</p>
         </div>
         <button class="btn-close-modal" id="btnCloseGuideModal">&times;</button>
       </div>
 
-      <div class="modal-body guide-content">
-        <div class="guide-steps">
-          <div class="step-card">
-            <div class="step-num">1</div>
-            <div class="step-body">
-              <h4>Upload <code>hymn_updates.json</code> to your Web Hosting</h4>
-              <p>Download the updated JSON from this dashboard and upload it to your website or hosting:</p>
-              <ul>
-                <li><strong>Your Own Web Hosting (Recommended):</strong> Upload <code>hymn_updates.json</code> via cPanel File Manager or FTP to <code>public_html/hymn_updates.json</code>. Your URL will be: <code>https://yourdomain.com/hymn_updates.json</code>.</li>
-                <li><strong>GitHub Gist:</strong> Create a public gist named <code>hymn_updates.json</code> and copy the <em>Raw</em> URL.</li>
-                <li><strong>Firebase Hosting:</strong> Run <code>firebase deploy --only hosting</code>.</li>
-              </ul>
-            </div>
-          </div>
+      <!-- Guide Tabs -->
+      <div class="guide-tabs">
+        <button type="button" class="guide-tab-btn active" id="tabBtnSSS" data-target="guidePaneSSS">
+          📖 Sacred Songs &amp; Solos
+        </button>
+        <button type="button" class="guide-tab-btn" id="tabBtnWakoki" data-target="guidePaneWakoki">
+          📕 Littafin Waƙoƙi
+        </button>
+        <button type="button" class="guide-tab-btn" id="tabBtnFlutter" data-target="guidePaneFlutter">
+          📱 Flutter Integration Code
+        </button>
+      </div>
 
-          <div class="step-card">
-            <div class="step-num">2</div>
-            <div class="step-body">
-              <h4>Update Firebase Remote Config</h4>
-              <p>Go to your <a href="https://console.firebase.google.com/project/hymn-book-690dd/config" target="_blank" rel="noopener">Firebase Remote Config Console</a> and set:</p>
-              <table class="guide-table">
-                <thead>
-                  <tr>
-                    <th>Parameter Key</th>
-                    <th>Value to Set</th>
-                    <th>Purpose</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><code>hymn_catalog_version</code></td>
-                    <td><strong class="text-amber" id="guideVersionTarget">2</strong> (Increment by 1)</td>
-                    <td>Notifies app that a new catalog version is available</td>
-                  </tr>
-                  <tr>
-                    <td><code>hymn_updates_url</code></td>
-                    <td><code>https://yourdomain.com/hymn_updates.json</code></td>
-                    <td>The direct URL where app downloads the JSON</td>
-                  </tr>
-                </tbody>
-              </table>
-              <div class="guide-callout">
-                <strong>Important:</strong> Click <strong>Publish changes</strong> at the top right of the Firebase Remote Config screen!
+      <div class="modal-body guide-content">
+        <!-- PANE 1: Sacred Songs & Solos -->
+        <div id="guidePaneSSS" class="guide-tab-pane active">
+          <div class="guide-steps">
+            <div class="step-card">
+              <div class="step-num">1</div>
+              <div class="step-body">
+                <h4>Upload <code>hymn_updates.json</code> to your Web Hosting</h4>
+                <p>Download the updated JSON from this dashboard and upload it:</p>
+                <ul>
+                  <li><strong>Your Own Web Hosting (Recommended):</strong> Upload <code>hymn_updates.json</code> to your server (e.g. <code>https://yourdomain.com/hymn_updates.json</code>).</li>
+                  <li><strong>GitHub Gist:</strong> Create a public gist named <code>hymn_updates.json</code> and copy the <em>Raw</em> URL.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-num">2</div>
+              <div class="step-body">
+                <h4>Update Firebase Remote Config</h4>
+                <p>Go to your <a href="https://console.firebase.google.com/project/hymn-book-690dd/config" target="_blank" rel="noopener">Firebase Remote Config Console</a> and set:</p>
+                <table class="guide-table">
+                  <thead>
+                    <tr>
+                      <th>Parameter Key</th>
+                      <th>Value to Set</th>
+                      <th>Purpose</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>hymn_catalog_version</code></td>
+                      <td><strong class="text-amber" id="guideVersionTargetSSS">2</strong> (Increment by 1)</td>
+                      <td>Triggers SSS app to download update</td>
+                    </tr>
+                    <tr>
+                      <td><code>hymn_updates_url</code></td>
+                      <td><code>https://yourdomain.com/hymn_updates.json</code></td>
+                      <td>Direct URL to downloaded JSON file</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="guide-callout">
+                  <strong>Important:</strong> Click <strong>Publish changes</strong> in Firebase Console!
+                </div>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-num">3</div>
+              <div class="step-body">
+                <h4>Sacred Songs &amp; Solos Users Receive Updates!</h4>
+                <p>When users open the app or tap "Check for Updates", the new hymns are synced into SQLite without overwriting their bookmarks or custom notes.</p>
               </div>
             </div>
           </div>
+        </div>
 
-          <div class="step-card">
-            <div class="step-num">3</div>
-            <div class="step-body">
-              <h4>App Users Receive Updates Automatically!</h4>
-              <p>When users launch the app or tap <strong>"Check for Hymn Updates"</strong> in the drawer menu, the new hymns are fetched and stored in SQLite. All user favorites and custom songs remain safe!</p>
+        <!-- PANE 2: Littafin Waƙoƙi -->
+        <div id="guidePaneWakoki" class="guide-tab-pane">
+          <div class="guide-steps">
+            <div class="step-card">
+              <div class="step-num">1</div>
+              <div class="step-body">
+                <h4>Upload <code>wakoki_updates.json</code> to your Web Hosting</h4>
+                <p>From the dashboard (with <strong>Littafin Waƙoƙi</strong> active), click <strong>Export Manifest</strong>, download <code>wakoki_updates.json</code>, and upload it:</p>
+                <ul>
+                  <li><strong>Your Own Web Hosting:</strong> Upload via cPanel or FTP to <code>public_html/wakoki_updates.json</code>. Your URL will be: <code>https://yourdomain.com/wakoki_updates.json</code>.</li>
+                  <li><strong>GitHub Gist:</strong> Create a public gist named <code>wakoki_updates.json</code> and copy the <em>Raw</em> URL.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-num">2</div>
+              <div class="step-body">
+                <h4>Configure Remote Config for Littafin Waƙoƙi</h4>
+                <p>In your Firebase project Remote Config console, create or update these two parameters:</p>
+                <table class="guide-table">
+                  <thead>
+                    <tr>
+                      <th>Parameter Key</th>
+                      <th>Value to Set</th>
+                      <th>Purpose</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>wakoki_catalog_version</code></td>
+                      <td><strong class="text-amber" id="guideVersionTargetWakoki">1</strong> (Increment each release)</td>
+                      <td>Notifies Littafin Waƙoƙi app of new hymns</td>
+                    </tr>
+                    <tr>
+                      <td><code>wakoki_updates_url</code></td>
+                      <td><code>https://yourdomain.com/wakoki_updates.json</code></td>
+                      <td>URL to download Littafin Waƙoƙi hymns</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="guide-callout">
+                  <strong>Pro-Tip:</strong> Both apps can either share the same Firebase Project (using these separate keys) OR have their own dedicated Firebase projects.
+                </div>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-num">3</div>
+              <div class="step-body">
+                <h4>Littafin Waƙoƙi App Syncs Seamlessly</h4>
+                <p>The Littafin Waƙoƙi mobile app compares its stored version against <code>wakoki_catalog_version</code>, fetches <code>wakoki_updates.json</code>, and updates its local Hausa hymn database!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANE 3: Flutter Integration Code -->
+        <div id="guidePaneFlutter" class="guide-tab-pane">
+          <div class="guide-steps">
+            <div class="step-card">
+              <div class="step-num">★</div>
+              <div class="step-body">
+                <h4>Drop-In Sync Service for your Littafin Waƙoƙi Flutter App</h4>
+                <p>Add this service in your Littafin Waƙoƙi app under <code>lib/service/wakoki_sync_service.dart</code>. It matches the exact same SQLite and Remote Config logic as your Sacred Songs app:</p>
+                <div class="code-preview-box" style="margin-top: 0.75rem;">
+                  <div class="code-preview-header">
+                    <span>lib/service/wakoki_sync_service.dart</span>
+                  </div>
+                  <pre><code style="font-size: 0.75rem; line-height: 1.45;">// Keys for Littafin Wakoki app
+static const String prefSyncVersion = "wakoki_data_sync_version";
+static const String rcVersionKey = "wakoki_catalog_version";
+static const String rcUpdatesUrlKey = "wakoki_updates_url";
+static const String defaultEndpoint = "https://yourdomain.com/wakoki_updates.json";
+
+// Fetch remote config:
+final remoteConfig = FirebaseRemoteConfig.instance;
+await remoteConfig.fetchAndActivate();
+final int remoteVer = remoteConfig.getInt(rcVersionKey);
+final String remoteUrl = remoteConfig.getString(rcUpdatesUrlKey);
+
+// If remoteVer > localVer, fetch remoteUrl and insert/update hymns into SQLite!</code></pre>
+                </div>
+              </div>
             </div>
           </div>
         </div>

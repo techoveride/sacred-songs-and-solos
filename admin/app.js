@@ -22,8 +22,7 @@
 
   const STORAGE_KEY_AUTH_SESSION = "hymn_studio_auth_session";
   const STORAGE_KEY_AUTH_USER = "hymn_studio_auth_user";
-  const STORAGE_KEY_CATALOG = "hymn_studio_catalog_v2";
-  const STORAGE_KEY_VERSION = "hymn_studio_manifest_version";
+  const STORAGE_KEY_ACTIVE_APP = "hymn_studio_active_app";
 
   let firebaseAuth = null;
 
@@ -40,9 +39,9 @@
   }
 
   // --------------------------------------------------------------------------
-  // Default Starter Catalog
+  // Default Starter Catalogs
   // --------------------------------------------------------------------------
-  const DEFAULT_CATALOG = [
+  const DEFAULT_CATALOG_SSS = [
     {
       id: 1203,
       title: "Great Is Thy Faithfulness",
@@ -118,14 +117,148 @@ And give Him the glory, great things He hath done!`
     }
   ];
 
+  const DEFAULT_CATALOG_WAKOKI = [
+    {
+      id: 1,
+      title: "Girma Ya Tabbata Ga Uba",
+      author: "Littafin Waƙoƙi",
+      tune: "default.mp3",
+      version: 1,
+      lyric: `1
+Girma ya tabbata ga Uba,
+Da Ɗa, da Ruhu Mai Tsarki;
+Kamar yadda yake tun farko,
+Yanzu da kullum har abada.
+
+Korus
+Amin, Amin,
+Girma ya tabbata ga Allah,
+Amin, Amin,
+Har abada abadin!
+
+2
+Bari dukan halitta su yabe Shi,
+Masu rai da waɗanda ba su da rai;
+Gama Shi ne Mahaliccin kowa,
+Wanda mulkinSa ba shi da iyaka!
+
+3
+Ka tsarkake zukatanmu, Ya Ubangiji,
+Ka cika mu da salama da ƙauna;
+Domin mu yi rayuwa mai tsarki,
+Muna yabon sunanka mai girma.`
+    },
+    {
+      id: 23,
+      title: "Yesu Ne Masoyina",
+      author: "Littafin Waƙoƙi",
+      tune: "default.mp3",
+      version: 1,
+      lyric: `1
+Yesu ne Masoyina,
+Ya mutu domin zunubina;
+Ya wanke mini zuciyata,
+Ya ba ni sabuwar rayuwa.
+
+Korus
+Ina son Yesu, Shi ne Sarkina,
+Ina son Yesu, Mai Cetona;
+Zan bi Shi kullum a kowace rana,
+Har in isa can sama!
+
+2
+Idan fitina ta same ni,
+Yesu yana kusa da ni;
+Ba zan ji tsoron kowa ba,
+Gama Yana tare da ni ko yaushe.
+
+3
+Babu wani aboki kamarsa,
+Mai cike da jinƙai da alheri;
+Zan dogara gare Shi kullum,
+Har zuwa ƙarshen zamani.`
+    },
+    {
+      id: 100,
+      title: "Ubangiji Makiyayina Ne",
+      author: "Zabura 23 / Littafin Waƙoƙi",
+      tune: "default.mp3",
+      version: 1,
+      lyric: `1
+Ubangiji Makiyayina ne,
+Ba abin da zan rasa;
+Yana kwantar da ni a ciyawa mai laushi,
+Yana bishe ni a gefen ruwaye masu dumi.
+
+Korus
+Yesu Mai Ceto, Makiyayi mai kyau,
+Kare ranmu da alherinka;
+Rike hannuna a kan hanya,
+Har zuwa gidan salama!
+
+2
+Koda na bi ta kwazazzabon inuwar mutuwa,
+Ba zan ji tsoron mugunta ba;
+Gama Kana tare da ni koyaushe,
+Sandanka da ƙorarka suna ta'azantar da ni.
+
+3
+Lallai alheri da jinƙai za su bi ni,
+Dukan kwanakin raina;
+Zan kuma zauna a gidan Ubangiji,
+Har abada abadin.`
+    }
+  ];
+
+  // --------------------------------------------------------------------------
+  // Multi-App Configuration Registry
+  // --------------------------------------------------------------------------
+  const APPS_CONFIG = {
+    sss: {
+      id: "sss",
+      name: "Sacred Songs & Solos",
+      shortName: "SSS",
+      description: "English Hymnal Catalog",
+      storageKeyCatalog: "hymn_studio_catalog_sss",
+      legacyCatalogKey: "hymn_studio_catalog_v2", // Auto-migrates from previous version
+      storageKeyVersion: "hymn_studio_version_sss",
+      legacyVersionKey: "hymn_studio_manifest_version",
+      exportFileName: "hymn_updates.json",
+      defaultVersion: 2,
+      numberPrefix: "Hymn #",
+      defaultCatalog: DEFAULT_CATALOG_SSS
+    },
+    wakoki: {
+      id: "wakoki",
+      name: "Littafin Waƙoƙi",
+      shortName: "Littafin Waƙoƙi",
+      description: "Hausa Hymnal Catalog",
+      storageKeyCatalog: "hymn_studio_catalog_wakoki",
+      storageKeyVersion: "hymn_studio_version_wakoki",
+      exportFileName: "wakoki_updates.json",
+      defaultVersion: 1,
+      numberPrefix: "Waƙa #",
+      defaultCatalog: DEFAULT_CATALOG_WAKOKI
+    }
+  };
+
   // --------------------------------------------------------------------------
   // Application State
   // --------------------------------------------------------------------------
+  let activeAppId = localStorage.getItem(STORAGE_KEY_ACTIVE_APP) || "sss";
+  if (!APPS_CONFIG[activeAppId]) {
+    activeAppId = "sss";
+  }
+
   let hymns = [];
   let currentHymnId = 1203;
   let manifestVersion = 2;
   let currentReaderFontSize = 15; // px
   let currentUser = null;
+
+  function getActiveApp() {
+    return APPS_CONFIG[activeAppId] || APPS_CONFIG.sss;
+  }
 
   // --------------------------------------------------------------------------
   // DOM References
@@ -145,6 +278,10 @@ And give Him the glory, great things He hath done!`
     btnTogglePwd: document.getElementById('btnTogglePwd'),
     linkCreateAdmin: document.getElementById('linkCreateAdmin'),
     rememberMe: document.getElementById('rememberMe'),
+
+    // App Switcher & Subtitle
+    appSelector: document.getElementById('appSelector'),
+    brandAppSubtitle: document.getElementById('brandAppSubtitle'),
 
     // User Profile & Logout
     userEmailDisplay: document.getElementById('userEmailDisplay'),
@@ -208,6 +345,9 @@ And give Him the glory, great things He hath done!`
     exportModal: document.getElementById('exportModal'),
     btnCloseExportModal: document.getElementById('btnCloseExportModal'),
     btnCancelExport: document.getElementById('btnCancelExport'),
+    exportTargetApp: document.getElementById('exportTargetApp'),
+    exportFilenameHeader: document.getElementById('exportFilenameHeader'),
+    btnDownloadJsonText: document.getElementById('btnDownloadJsonText'),
     exportManifestVersion: document.getElementById('exportManifestVersion'),
     btnIncrementVer: document.getElementById('btnIncrementVer'),
     exportReleaseNotes: document.getElementById('exportReleaseNotes'),
@@ -220,6 +360,7 @@ And give Him the glory, great things He hath done!`
     importModal: document.getElementById('importModal'),
     btnCloseImportModal: document.getElementById('btnCloseImportModal'),
     btnCancelImport: document.getElementById('btnCancelImport'),
+    importTargetApp: document.getElementById('importTargetApp'),
     dropZone: document.getElementById('dropZone'),
     fileInput: document.getElementById('fileInput'),
     importJsonText: document.getElementById('importJsonText'),
@@ -229,7 +370,14 @@ And give Him the glory, great things He hath done!`
     guideModal: document.getElementById('guideModal'),
     btnCloseGuideModal: document.getElementById('btnCloseGuideModal'),
     btnCloseGuide: document.getElementById('btnCloseGuide'),
-    guideVersionTarget: document.getElementById('guideVersionTarget'),
+    tabBtnSSS: document.getElementById('tabBtnSSS'),
+    tabBtnWakoki: document.getElementById('tabBtnWakoki'),
+    tabBtnFlutter: document.getElementById('tabBtnFlutter'),
+    guidePaneSSS: document.getElementById('guidePaneSSS'),
+    guidePaneWakoki: document.getElementById('guidePaneWakoki'),
+    guidePaneFlutter: document.getElementById('guidePaneFlutter'),
+    guideVersionTargetSSS: document.getElementById('guideVersionTargetSSS'),
+    guideVersionTargetWakoki: document.getElementById('guideVersionTargetWakoki'),
 
     // Toast
     toastContainer: document.getElementById('toastContainer')
@@ -411,33 +559,97 @@ And give Him the glory, great things He hath done!`
   // --------------------------------------------------------------------------
   function init() {
     checkAuthentication();
+    updateAppSwitcherUI();
     loadSavedCatalog();
     setupEventListeners();
     renderCatalogList();
     loadHymnIntoEditor(currentHymnId);
   }
 
+  function switchApp(newAppId) {
+    if (!APPS_CONFIG[newAppId] || newAppId === activeAppId) return;
+
+    saveCurrentFormIfModified();
+
+    activeAppId = newAppId;
+    localStorage.setItem(STORAGE_KEY_ACTIVE_APP, activeAppId);
+
+    updateAppSwitcherUI();
+    loadSavedCatalog();
+
+    elements.catalogSearch.value = '';
+    elements.btnClearSearch.classList.add('hidden');
+    renderCatalogList();
+
+    if (hymns.length > 0) {
+      loadHymnIntoEditor(hymns[0].id);
+    }
+
+    showToast(`Switched catalog to ${getActiveApp().name}`, 'info');
+  }
+
+  function updateAppSwitcherUI() {
+    const app = getActiveApp();
+    if (elements.appSelector && elements.appSelector.value !== activeAppId) {
+      elements.appSelector.value = activeAppId;
+    }
+    if (elements.brandAppSubtitle) {
+      elements.brandAppSubtitle.textContent = `${app.name} • CMS`;
+    }
+    if (elements.exportTargetApp) {
+      elements.exportTargetApp.textContent = app.name;
+    }
+    if (elements.exportFilenameHeader) {
+      elements.exportFilenameHeader.textContent = app.exportFileName;
+    }
+    if (elements.btnDownloadJsonText) {
+      elements.btnDownloadJsonText.textContent = `Download ${app.exportFileName}`;
+    }
+    if (elements.importTargetApp) {
+      elements.importTargetApp.textContent = app.name;
+    }
+  }
+
   function loadSavedCatalog() {
+    const app = getActiveApp();
     try {
-      const savedJson = localStorage.getItem(STORAGE_KEY_CATALOG);
-      const savedVer = localStorage.getItem(STORAGE_KEY_VERSION);
+      let savedJson = localStorage.getItem(app.storageKeyCatalog);
+      let savedVer = localStorage.getItem(app.storageKeyVersion);
+
+      // Auto-migrate legacy key for Sacred Songs & Solos
+      if (!savedJson && app.legacyCatalogKey) {
+        savedJson = localStorage.getItem(app.legacyCatalogKey);
+        if (savedJson) {
+          localStorage.setItem(app.storageKeyCatalog, savedJson);
+        }
+      }
+      if (!savedVer && app.legacyVersionKey) {
+        savedVer = localStorage.getItem(app.legacyVersionKey);
+        if (savedVer) {
+          localStorage.setItem(app.storageKeyVersion, savedVer);
+        }
+      }
+
       if (savedJson) {
         const parsed = JSON.parse(savedJson);
         if (Array.isArray(parsed) && parsed.length > 0) {
           hymns = parsed;
         } else {
-          hymns = [...DEFAULT_CATALOG];
+          hymns = [...app.defaultCatalog];
         }
       } else {
-        hymns = [...DEFAULT_CATALOG];
+        hymns = [...app.defaultCatalog];
       }
 
       if (savedVer) {
-        manifestVersion = parseInt(savedVer, 10) || 2;
+        manifestVersion = parseInt(savedVer, 10) || app.defaultVersion;
+      } else {
+        manifestVersion = app.defaultVersion;
       }
     } catch (e) {
       console.warn("Could not load from localStorage, using default catalog:", e);
-      hymns = [...DEFAULT_CATALOG];
+      hymns = [...app.defaultCatalog];
+      manifestVersion = app.defaultVersion;
     }
 
     if (hymns.length > 0) {
@@ -447,9 +659,10 @@ And give Him the glory, great things He hath done!`
   }
 
   function saveCatalogToStorage() {
+    const app = getActiveApp();
     try {
-      localStorage.setItem(STORAGE_KEY_CATALOG, JSON.stringify(hymns));
-      localStorage.setItem(STORAGE_KEY_VERSION, manifestVersion.toString());
+      localStorage.setItem(app.storageKeyCatalog, JSON.stringify(hymns));
+      localStorage.setItem(app.storageKeyVersion, manifestVersion.toString());
     } catch (e) {
       console.error("Storage error:", e);
     }
@@ -459,7 +672,14 @@ And give Him the glory, great things He hath done!`
   function updateHeaderStats() {
     elements.headerTotalHymns.textContent = hymns.length;
     elements.headerManifestVer.textContent = `v${manifestVersion}`;
-    elements.guideVersionTarget.textContent = manifestVersion;
+    if (elements.guideVersionTargetSSS) {
+      const sssVer = localStorage.getItem(APPS_CONFIG.sss.storageKeyVersion) || APPS_CONFIG.sss.defaultVersion;
+      elements.guideVersionTargetSSS.textContent = sssVer;
+    }
+    if (elements.guideVersionTargetWakoki) {
+      const wakokiVer = localStorage.getItem(APPS_CONFIG.wakoki.storageKeyVersion) || APPS_CONFIG.wakoki.defaultVersion;
+      elements.guideVersionTargetWakoki.textContent = wakokiVer;
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -526,6 +746,7 @@ And give Him the glory, great things He hath done!`
     const hymn = hymns.find(h => h.id === id);
     if (!hymn) return;
 
+    const app = getActiveApp();
     currentHymnId = id;
     elements.hymnId.value = hymn.id;
     elements.hymnTitle.value = hymn.title || '';
@@ -540,7 +761,7 @@ And give Him the glory, great things He hath done!`
     elements.hymnVersion.value = hymn.version || 1;
     elements.hymnLyric.value = hymn.lyric || '';
 
-    elements.editorBadge.textContent = `Hymn #${hymn.id}`;
+    elements.editorBadge.textContent = `${app.numberPrefix}${hymn.id}`;
     elements.editorCurrentTitle.textContent = hymn.title || 'Untitled';
     elements.titleCharCount.textContent = `${(hymn.title || '').length} characters`;
 
@@ -563,14 +784,15 @@ And give Him the glory, great things He hath done!`
   }
 
   function updateLivePreview() {
-    const title = elements.hymnTitle.value.trim() || 'Untitled Hymn';
+    const app = getActiveApp();
+    const title = elements.hymnTitle.value.trim() || (app.id === 'wakoki' ? 'Waƙa Mara Take' : 'Untitled Hymn');
     const id = elements.hymnId.value || '0';
-    const author = elements.hymnAuthor.value.trim() || 'Traditional';
+    const author = elements.hymnAuthor.value.trim() || (app.id === 'wakoki' ? 'Littafin Waƙoƙi' : 'Traditional');
     const tune = elements.hymnTune.value.trim() || 'default.mp3';
     const rawLyrics = elements.hymnLyric.value;
 
     elements.previewTitle.textContent = title;
-    elements.previewSubtitle.textContent = `Hymn #${id}`;
+    elements.previewSubtitle.textContent = `${app.numberPrefix}${id}`;
     elements.previewHymnTitle.textContent = title;
     elements.previewHymnAuthor.textContent = author;
     elements.previewTune.textContent = tune;
@@ -596,7 +818,7 @@ And give Him the glory, great things He hath done!`
       const firstLine = lines[0].trim();
 
       const isNumHeader = /^[0-9]+[\.\)]?$/.test(firstLine);
-      const isChorus = /^chorus|refrain/i.test(firstLine);
+      const isChorus = /^chorus|refrain|korus|amshi/i.test(firstLine);
 
       const blockDiv = document.createElement('div');
 
@@ -665,39 +887,43 @@ And give Him the glory, great things He hath done!`
     };
 
     if (existingIndex >= 0) {
+      const app = getActiveApp();
       hymns[existingIndex] = hymnObj;
-      showToast(`Saved changes to Hymn #${id}: "${title}"`, "success");
+      showToast(`Saved changes to ${app.numberPrefix}${id}: "${title}"`, "success");
     } else {
+      const app = getActiveApp();
       hymns.push(hymnObj);
-      showToast(`Created new Hymn #${id}: "${title}"`, "success");
+      showToast(`Created new ${app.numberPrefix}${id}: "${title}"`, "success");
     }
 
     currentHymnId = id;
     saveCatalogToStorage();
     renderCatalogList();
-    elements.editorBadge.textContent = `Hymn #${id}`;
+    const app = getActiveApp();
+    elements.editorBadge.textContent = `${app.numberPrefix}${id}`;
     elements.editorCurrentTitle.textContent = title;
   }
 
   function createNewHymn() {
     saveCurrentFormIfModified();
 
+    const app = getActiveApp();
     const maxId = hymns.reduce((max, h) => Math.max(max, h.id || 0), 0);
-    const nextId = maxId > 0 ? maxId + 1 : 1204;
+    const nextId = maxId > 0 ? maxId + 1 : (app.id === 'wakoki' ? 1 : 1204);
+
+    const isWakoki = app.id === 'wakoki';
+    const defaultTitle = isWakoki ? "Sabuwar Waƙa" : "New Hymn";
+    const defaultLyric = isWakoki
+      ? `1\nRubuta ayar farko a nan...\n\nKorus\nRubuta amshin korus a nan...\n\n2\nRubuta aya ta biyu a nan...`
+      : `1\nEnter first stanza here...\n\nChorus\nEnter chorus refrain here...\n\n2\nEnter second stanza here...`;
 
     const newHymn = {
       id: nextId,
-      title: "New Hymn",
-      author: "",
+      title: defaultTitle,
+      author: isWakoki ? "Littafin Waƙoƙi" : "",
       tune: "default.mp3",
       version: 1,
-      lyric: `1\nEnter first stanza here...
-
-Chorus
-Enter chorus refrain here...
-
-2
-Enter second stanza here...`
+      lyric: defaultLyric
     };
 
     hymns.unshift(newHymn);
@@ -707,10 +933,11 @@ Enter second stanza here...`
     loadHymnIntoEditor(nextId);
     elements.hymnTitle.focus();
     elements.hymnTitle.select();
-    showToast(`Drafted new Hymn #${nextId}`, "success");
+    showToast(`Drafted new ${app.numberPrefix}${nextId}`, "success");
   }
 
   function duplicateCurrentHymn() {
+    const app = getActiveApp();
     const current = hymns.find(h => h.id === currentHymnId);
     if (!current) return;
 
@@ -720,7 +947,7 @@ Enter second stanza here...`
     const clone = {
       ...current,
       id: nextId,
-      title: `${current.title} (Copy)`,
+      title: `${current.title} (${app.id === 'wakoki' ? 'Kofi' : 'Copy'})`,
       version: 1
     };
 
@@ -729,7 +956,7 @@ Enter second stanza here...`
     saveCatalogToStorage();
     renderCatalogList();
     loadHymnIntoEditor(nextId);
-    showToast(`Cloned into Hymn #${nextId}`, "success");
+    showToast(`Cloned into ${app.numberPrefix}${nextId}`, "success");
   }
 
   function deleteCurrentHymn() {
@@ -738,10 +965,11 @@ Enter second stanza here...`
       return;
     }
 
+    const app = getActiveApp();
     const hymn = hymns.find(h => h.id === currentHymnId);
     if (!hymn) return;
 
-    if (!confirm(`Are you sure you want to delete Hymn #${hymn.id} ("${hymn.title}")?`)) {
+    if (!confirm(`Are you sure you want to delete ${app.numberPrefix}${hymn.id} ("${hymn.title}")?`)) {
       return;
     }
 
@@ -750,7 +978,7 @@ Enter second stanza here...`
     saveCatalogToStorage();
     renderCatalogList();
     loadHymnIntoEditor(currentHymnId);
-    showToast(`Hymn #${hymn.id} deleted`, "success");
+    showToast(`${app.numberPrefix}${hymn.id} deleted`, "success");
   }
 
   function saveCurrentFormIfModified() {
@@ -774,6 +1002,9 @@ Enter second stanza here...`
     const raw = elements.hymnLyric.value;
     if (!raw.trim()) return;
 
+    const app = getActiveApp();
+    const isWakoki = app.id === 'wakoki';
+
     let cleaned = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
     const rawBlocks = cleaned.split(/\n\s*\n/).filter(b => b.trim().length > 0);
 
@@ -781,8 +1012,8 @@ Enter second stanza here...`
       const lines = block.split('\n').map(l => l.trim()).filter(l => l.length > 0);
       if (lines.length === 0) return '';
 
-      if (/^chorus|refrain/i.test(lines[0])) {
-        lines[0] = 'Chorus';
+      if (/^chorus|refrain|korus|amshi/i.test(lines[0])) {
+        lines[0] = isWakoki ? 'Korus' : 'Chorus';
       }
 
       return lines.join('\n');
@@ -796,11 +1027,15 @@ Enter second stanza here...`
   }
 
   function insertVerseSnippet() {
+    const app = getActiveApp();
+    const isWakoki = app.id === 'wakoki';
     const raw = elements.hymnLyric.value;
     const stanzas = raw.split(/\n\s*\n/).filter(s => s.trim().length > 0);
     const nextVerseNum = stanzas.length + 1;
 
-    const snippet = `\n\n${nextVerseNum}\nEnter stanza ${nextVerseNum} lyrics here...`;
+    const snippet = isWakoki
+      ? `\n\n${nextVerseNum}\nRubuta aya ta ${nextVerseNum} a nan...`
+      : `\n\n${nextVerseNum}\nEnter stanza ${nextVerseNum} lyrics here...`;
     elements.hymnLyric.value += snippet;
     updateLyricStats();
     updateLivePreview();
@@ -808,7 +1043,11 @@ Enter second stanza here...`
   }
 
   function insertChorusSnippet() {
-    const snippet = `\n\nChorus\nEnter chorus lines here...`;
+    const app = getActiveApp();
+    const isWakoki = app.id === 'wakoki';
+    const snippet = isWakoki
+      ? `\n\nKorus\nRubuta amshin korus a nan...`
+      : `\n\nChorus\nEnter chorus lines here...`;
     elements.hymnLyric.value += snippet;
     updateLyricStats();
     updateLivePreview();
@@ -821,10 +1060,16 @@ Enter second stanza here...`
   function openExportModal() {
     saveCurrentFormIfModified();
 
+    const app = getActiveApp();
+
     // Automatically increase manifest version count by 1 on every export click
     manifestVersion = (parseInt(manifestVersion, 10) || 1) + 1;
     saveCatalogToStorage();
     updateHeaderStats();
+
+    if (elements.exportTargetApp) elements.exportTargetApp.textContent = app.name;
+    if (elements.exportFilenameHeader) elements.exportFilenameHeader.textContent = app.exportFileName;
+    if (elements.btnDownloadJsonText) elements.btnDownloadJsonText.textContent = `Download ${app.exportFileName}`;
 
     elements.exportManifestVersion.value = manifestVersion;
     elements.exportCount.textContent = hymns.length;
@@ -835,10 +1080,13 @@ Enter second stanza here...`
   }
 
   function renderExportJson() {
+    const app = getActiveApp();
     const ver = parseInt(elements.exportManifestVersion.value, 10) || manifestVersion;
-    const notes = elements.exportReleaseNotes.value.trim() || "Catalog update";
+    const notes = elements.exportReleaseNotes.value.trim() || `Catalog update for ${app.name}`;
 
     const exportPayload = {
+      app_id: app.id,
+      app_name: app.name,
       manifest_version: ver,
       notes: notes,
       hymns: hymns.map(h => ({
@@ -865,6 +1113,7 @@ Enter second stanza here...`
   }
 
   function downloadExportJsonFile() {
+    const app = getActiveApp();
     const ver = parseInt(elements.exportManifestVersion.value, 10) || manifestVersion;
     manifestVersion = ver;
     saveCatalogToStorage();
@@ -875,13 +1124,13 @@ Enter second stanza here...`
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `hymn_updates.json`;
+    a.download = app.exportFileName;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
-    showToast(`Downloaded hymn_updates.json (Version ${ver})!`, "success");
+    showToast(`Downloaded ${app.exportFileName} (Version ${ver})!`, "success");
     elements.exportModal.classList.add('hidden');
   }
 
@@ -889,6 +1138,10 @@ Enter second stanza here...`
   // Import JSON Modal & Processing
   // --------------------------------------------------------------------------
   function openImportModal() {
+    const app = getActiveApp();
+    if (elements.importTargetApp) {
+      elements.importTargetApp.textContent = app.name;
+    }
     elements.importJsonText.value = '';
     elements.importModal.classList.remove('hidden');
   }
@@ -980,6 +1233,38 @@ Enter second stanza here...`
   }
 
   // --------------------------------------------------------------------------
+  // Guide Modal Tabs & Navigation
+  // --------------------------------------------------------------------------
+  function setupGuideTabs() {
+    const tabs = [
+      { btn: elements.tabBtnSSS, pane: elements.guidePaneSSS },
+      { btn: elements.tabBtnWakoki, pane: elements.guidePaneWakoki },
+      { btn: elements.tabBtnFlutter, pane: elements.guidePaneFlutter }
+    ];
+
+    tabs.forEach(({ btn, pane }) => {
+      if (!btn || !pane) return;
+      btn.addEventListener('click', () => {
+        tabs.forEach(t => {
+          if (t.btn) t.btn.classList.remove('active');
+          if (t.pane) t.pane.classList.remove('active');
+        });
+        btn.classList.add('active');
+        pane.classList.add('active');
+      });
+    });
+  }
+
+  function openGuideModal() {
+    if (activeAppId === 'wakoki' && elements.tabBtnWakoki) {
+      elements.tabBtnWakoki.click();
+    } else if (elements.tabBtnSSS) {
+      elements.tabBtnSSS.click();
+    }
+    elements.guideModal.classList.remove('hidden');
+  }
+
+  // --------------------------------------------------------------------------
   // Event Listeners
   // --------------------------------------------------------------------------
   function setupEventListeners() {
@@ -1009,11 +1294,20 @@ Enter second stanza here...`
       alert("Admin Setup Instructions:\n\n1. In your Firebase Console (hymn-book-690dd), go to Authentication > Sign-in method.\n2. Enable 'Google' for one-click Google account login.\n3. (Optional) Enable 'Email/Password' and add your administrator user in the Users tab.\n\nOnly authorized accounts in your Firebase project can access this dashboard.");
     });
 
+    // App Switcher Dropdown
+    if (elements.appSelector) {
+      elements.appSelector.addEventListener('change', (e) => {
+        switchApp(e.target.value);
+      });
+    }
+
+    setupGuideTabs();
+
     // Header Actions
     elements.btnNewHymn.addEventListener('click', createNewHymn);
     elements.btnImportModal.addEventListener('click', openImportModal);
     elements.btnExportModal.addEventListener('click', openExportModal);
-    elements.btnGuideModal.addEventListener('click', () => elements.guideModal.classList.remove('hidden'));
+    elements.btnGuideModal.addEventListener('click', openGuideModal);
 
     // Theme Toggle
     elements.btnThemeToggle.addEventListener('click', () => {

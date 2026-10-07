@@ -27,10 +27,7 @@ class DefaultFirebaseOptions {
       case TargetPlatform.macOS:
         return macos;
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return web;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -44,12 +41,13 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyCHxmWSFUbVnWG5YjSpAI0MeLDdgePFWKU',
-    appId: '1:230343352269:web:5fa826619b60063576ee84',
+    apiKey: 'AIzaSyBzdpyQrkTG6WbR7WKDbOXYOia48a6iVhI',
+    appId: '1:230343352269:web:33415d1a4b02f72676ee84',
     messagingSenderId: '230343352269',
     projectId: 'hymn-book-690dd',
     authDomain: 'hymn-book-690dd.firebaseapp.com',
     storageBucket: 'hymn-book-690dd.firebasestorage.app',
+    measurementId: 'G-G21QSMMR2B',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
@@ -65,15 +63,16 @@ class DefaultFirebaseOptions {
     messagingSenderId: '230343352269',
     projectId: 'hymn-book-690dd',
     storageBucket: 'hymn-book-690dd.firebasestorage.app',
+    iosClientId: '230343352269-ea30q9evuqjcp8rf7284i7p6t25k1oje.apps.googleusercontent.com',
     iosBundleId: 'com.hymnestry.sacredSongsAndSolos',
   );
-
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyBNMau-L7lMtuhrU_AwIwbgA8ZNeMsRxwo',
     appId: '1:230343352269:ios:6921c8c17171d4a076ee84',
     messagingSenderId: '230343352269',
     projectId: 'hymn-book-690dd',
     storageBucket: 'hymn-book-690dd.firebasestorage.app',
+    iosClientId: '230343352269-ea30q9evuqjcp8rf7284i7p6t25k1oje.apps.googleusercontent.com',
     iosBundleId: 'com.hymnestry.sacredSongsAndSolos',
   );
 }
