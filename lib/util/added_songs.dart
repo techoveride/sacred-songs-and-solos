@@ -212,20 +212,21 @@ class _AddedSongState extends State<AddedSong> {
               itemBuilder: (context, index) {
                 final hymn = _composedSongs[index];
                 final isSelected = _selectedSong?.id == hymn.id;
+                final theme = Theme.of(context);
+                final bool isDark = theme.brightness == Brightness.dark;
+                final Color accent =
+                    isDark ? theme.colorScheme.primary : theme.primaryColor;
                 return Card(
                   elevation: isSelected ? 4.0 : 1.0,
                   color: isSelected
-                      ? Theme.of(context)
-                          .colorScheme
-                          .secondary
-                          .withValues(alpha: 0.12)
+                      ? Color.alphaBlend(
+                          accent.withValues(alpha: isDark ? 0.16 : 0.08),
+                          theme.cardColor)
                       : null,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8.0),
                     side: isSelected
-                        ? BorderSide(
-                            color: Theme.of(context).colorScheme.secondary,
-                            width: 2)
+                        ? BorderSide(color: accent, width: 2)
                         : BorderSide.none,
                   ),
                   margin: const EdgeInsets.symmetric(
@@ -242,6 +243,9 @@ class _AddedSongState extends State<AddedSong> {
                         ? Text(hymn.author!, maxLines: 1)
                         : null,
                     selected: isSelected,
+                    selectedColor: accent,
+                    selectedTileColor: Colors.transparent,
+                    focusColor: Colors.transparent,
                     onTap: () {
                       if (_selectedSong?.id != hymn.id) {
                         globals.stopAudio();
