@@ -594,7 +594,7 @@ Har abada abadin.`
       elements.appSelector.value = activeAppId;
     }
     if (elements.brandAppSubtitle) {
-      elements.brandAppSubtitle.textContent = `${app.name} • CMS`;
+      elements.brandAppSubtitle.textContent = app.shortName || 'CMS';
     }
     if (elements.exportTargetApp) {
       elements.exportTargetApp.textContent = app.name;
@@ -1294,7 +1294,7 @@ Har abada abadin.`
       alert("Admin Setup Instructions:\n\n1. In your Firebase Console (hymn-book-690dd), go to Authentication > Sign-in method.\n2. Enable 'Google' for one-click Google account login.\n3. (Optional) Enable 'Email/Password' and add your administrator user in the Users tab.\n\nOnly authorized accounts in your Firebase project can access this dashboard.");
     });
 
-    // App Switcher Dropdown
+    // App Switcher Dropdown (Clean CSS3 Dropdown)
     if (elements.appSelector) {
       elements.appSelector.addEventListener('change', (e) => {
         switchApp(e.target.value);
