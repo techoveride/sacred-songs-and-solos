@@ -47,7 +47,7 @@ String PREMIUM_APP_STORE_URL =
     'https://phobos.apple.com/WebObjects/MZStore.woa/wa/viewSoftwareUpdate?id=com.hymnestry.sacredSongsAndSolosPro&mt=8';
 String PREMIUM_PLAY_STORE_URL =
     'https://play.google.com/store/apps/details?id=com.hymnestry.sacred_songs_and_solos';
-String PRIVACY_POLICY_URL = 'https://hymnestry.techoveridehub.com/sacred-songs-and-solos/privacy-policy/';
+String PRIVACY_POLICY_URL = 'https://hymnestry.techoveridehub.com/sacred-songs-privacy-policy/';
 String TERMS_OF_USE_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
 late List<Hymns> defaultHymn;

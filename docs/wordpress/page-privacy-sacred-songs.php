@@ -2,7 +2,7 @@
 /**
  * Template Name: Privacy Policy – Sacred Songs & Solos
  *
- * Assign this template to the "privacy-policy" page under the app's parent page.
+ * Assign this template to the standalone privacy policy page (see README).
  * Header and footer come from the active theme.
  */
 
