@@ -242,7 +242,7 @@ get_header();
         <td>IP address and request time</td>
       </tr>
       <tr>
-        <td>Your email provider and ours (Microsoft Outlook)</td>
+        <td>Your email provider and ours (Google Gmail)</td>
         <td>Messages you send us</td>
         <td>The contents of your email</td>
       </tr>
@@ -283,7 +283,7 @@ get_header();
 <h2>12. Contact us</h2>
 <p>Hymnestry (TechOveride)<br>
   Abuja, FCT, Nigeria<br>
-  Email: <a href="mailto:hymnestryteam@outlook.com">hymnestryteam@outlook.com</a></p>
+  Email: <a href="mailto:techoveridehub@gmail.com">techoveridehub@gmail.com</a></p>
 
 <footer>© 2026 Hymnestry Apps · TechOveride</footer>
 

@@ -143,5 +143,5 @@ lib/
 ## 🤝 Support & Contact
 
 * **Developer Team:** Hymnestry
-* **Email:** [hymnestryteam@outlook.com](mailto:hymnestryteam@outlook.com)
+* **Email:** [techoveridehub@gmail.com](mailto:techoveridehub@gmail.com)
 * **Website:** [https://hymnestry.techoveride.com/](https://hymnestry.techoveride.com/)

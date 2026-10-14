@@ -122,7 +122,7 @@ get_header();
 <main id="primary" class="site-main">
 <div class="privacy-policy">
 <h1>Privacy Policy</h1>
-<p class="meta">Littafin Waƙoƙi (Hausa Hymn Book) · Effective date: 13 October 2026</p>
+<p class="meta">Littafin Waƙoƙi (Hausa Hymn Book) · Effective date: 15 October 2026</p>
 
 <p>This Privacy Policy explains how Hymnestry (“we”, “us”, “our”), operated by TechOveride in Abuja, Nigeria,
   handles information when you use the <strong>Littafin Waƙoƙi</strong> mobile app (the “App”). We built the App to
@@ -154,10 +154,14 @@ get_header();
 <h3>Advertising (Google AdMob)</h3>
 <p>If you use the free version, the App shows ads from Google AdMob. To show and measure ads, and to prevent fraud,
   Google may collect your device’s advertising ID, IP address, device and app information, and how you interact with
-  ads. Depending on your settings, ads may be personalised. See <a
+  ads. The App requests non-personalised ads, which are based on general context rather than your browsing
+  history. See <a
     href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses
     information from apps that use its services</a>.</p>
-<p>You can reset or delete your advertising ID, or opt out of personalised ads, in your Android settings under
+<p>If you are in the European Economic Area, the United Kingdom or Switzerland, the App asks for your consent
+  using Google’s consent form before any ads are loaded. You can change your choice at any time from
+  <em>Ad Privacy Settings</em> in the App’s menu.</p>
+<p>You can also reset or delete your advertising ID in your Android settings under
   <em>Settings → Privacy → Ads</em>. Buying Pro removes ads from the App.</p>
 
 <h3>App analytics and configuration (Google Firebase)</h3>
@@ -197,8 +201,10 @@ get_header();
   your payment under the <a
     href="https://payments.google.com/payments/apis-secure/u/0/get_legal_document?ldo=0&amp;ldt=privacynotice"
     target="_blank" rel="noopener">Google Payments Privacy Notice</a>. We receive only confirmation that the
-  purchase was made; we never receive your card or bank details. Your purchase is linked to your Google account, so
-  you can restore it on a new device with <em>Restore Purchases</em>.</p>
+  purchase was made; we never receive your card or bank details. Your purchase is linked to your Google account:
+  the App checks your past Google Play purchases when it starts or returns to the foreground, so Pro is restored
+  automatically on a new device, and you can also use <em>Restore Purchases</em>. Promo codes are redeemed in the
+  Google Play Store.</p>
 
 <h2>5. How we use information</h2>
 <ul>
@@ -271,8 +277,8 @@ get_header();
   accounts, most information is on your device and you control it directly:</p>
 <ul>
   <li><strong>Delete app data:</strong> clear the App’s storage or uninstall it.</li>
-  <li><strong>Advertising:</strong> reset your advertising ID or opt out of personalised ads in Android settings.
-  </li>
+  <li><strong>Advertising:</strong> change your ad consent in <em>Ad Privacy Settings</em> (where it applies), or
+    reset your advertising ID in Android settings.</li>
   <li><strong>Emails and other requests:</strong> contact us using the details below.</li>
 </ul>
 
