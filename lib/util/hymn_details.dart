@@ -1,3 +1,4 @@
+import 'package:hymn_book/util/favorite_heart.dart';
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
@@ -411,8 +412,7 @@ class HymnDetailsState extends State<HymnDetails> with WidgetsBindingObserver {
                 FloatingActionButton.small(
                   heroTag: 'favBtnTablet_${widget.hymns.id}',
                   onPressed: toggleFavorite,
-                  child: Icon(favIcon,
-                      color: favIcon == _on ? Colors.redAccent : null),
+                  child: favIcon == _on ? const FavoriteHeart() : Icon(favIcon),
                 ),
                 const SizedBox(width: 12),
                 FloatingActionButton.small(
@@ -446,8 +446,7 @@ class HymnDetailsState extends State<HymnDetails> with WidgetsBindingObserver {
                 ),
               ],
               IconButton(
-                icon:
-                    Icon(favIcon, color: favIcon == _on ? Colors.redAccent : null),
+                icon: favIcon == _on ? const FavoriteHeart() : Icon(favIcon),
                 onPressed: toggleFavorite,
               ),
             ],

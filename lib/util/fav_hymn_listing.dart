@@ -1,3 +1,4 @@
+import 'package:hymn_book/util/favorite_heart.dart';
 import 'package:draggable_scrollbar/draggable_scrollbar.dart';
 import 'package:flutter/material.dart';
 import 'package:hymn_book/model/db_helper.dart';
@@ -256,7 +257,7 @@ class FavHymnListingState extends State<FavHymnListing> {
                       )
                     : null,
                 trailing: IconButton(
-                  icon: const Icon(Icons.favorite, color: Colors.redAccent),
+                  icon: const FavoriteHeart(),
                   tooltip: "Remove from favorites",
                   onPressed: () => removeFavorite(hymn),
                 ),

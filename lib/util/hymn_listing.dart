@@ -1,3 +1,4 @@
+import 'package:hymn_book/util/favorite_heart.dart';
 import 'package:draggable_scrollbar/draggable_scrollbar.dart';
 import 'package:flutter/material.dart';
 import 'package:hymn_book/model/db_helper.dart';
@@ -242,8 +243,7 @@ class HymnListingState extends State<HymnListing> {
                           )
                         : null),
                 trailing: hymn.favorite == 1
-                    ? const Icon(Icons.favorite,
-                        color: Colors.redAccent, size: 20)
+                    ? const FavoriteHeart(size: 18, outline: 1.5)
                     : null,
                 selected: isSelected,
                 selectedColor: accent,
