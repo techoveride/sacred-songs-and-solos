@@ -389,7 +389,9 @@ class _MasterDetailsScreenState extends State<MasterDetailsScreen>
             // destroyBanner: destroyBanner,
             // buildBanner: buildBanner,
           ),
-          bottomNavigationBar: const AnchoredAdaptiveAd(),
+          // Tablet/desktop layouts show the banner inside the hymn pane instead.
+          bottomNavigationBar:
+              isTabletLayout ? null : const AnchoredAdaptiveAd(),
         ),
       ),
     );
