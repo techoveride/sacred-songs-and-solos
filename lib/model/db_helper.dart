@@ -38,12 +38,25 @@ class DatabaseHelper {
 
   static Database? _db;
 
+  // Shared in-flight open, so concurrent callers never open the database twice.
+  static Future<Database>? _opening;
+
   Future<Database> get getDB async {
-    if (_db != null && _db!.isOpen) {
-      return _db!;
+    final db = _db;
+    if (db != null && db.isOpen) {
+      return db;
     }
-    _db = await initDB();
-    return _db!;
+    return _opening ??= _open();
+  }
+
+  Future<Database> _open() async {
+    try {
+      final db = await initDB();
+      _db = db;
+      return db;
+    } finally {
+      _opening = null;
+    }
   }
 
   Future<Database> initDB() async {

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../model/globals.dart' as globals;
@@ -124,6 +125,19 @@ class ProUpgradeDialogContent extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
+                ),
+              ],
+              if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) ...[
+                const SizedBox(height: 8),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: () => launchUrl(
+                      Uri.parse('https://play.google.com/redeem'),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                    icon: const Icon(Icons.card_giftcard, size: 18),
+                    label: const Text("Redeem a promo code"),
                   ),
                 ),
               ],

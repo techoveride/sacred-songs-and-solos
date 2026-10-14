@@ -23,6 +23,7 @@ class PurchaseNotifier extends ChangeNotifier {
   InAppPurchase get _iap => _iapInstance ??= InAppPurchase.instance;
 
   StreamSubscription<List<PurchaseDetails>>? _subscription;
+  Timer? _restoreTimeout;
 
   bool _isPro = false;
   bool _isStoreAvailable = false;
@@ -141,6 +142,16 @@ class PurchaseNotifier extends ChangeNotifier {
 
     try {
       await _iap.restorePurchases();
+      // Restored purchases arrive on the purchase stream. If the account owns
+      // nothing, no event ever comes, so stop the spinner after a short wait.
+      _restoreTimeout?.cancel();
+      _restoreTimeout = Timer(const Duration(seconds: 6), () {
+        if (_isLoading && !_isPro) {
+          _isLoading = false;
+          _errorMessage = "No previous Pro purchase was found for this account.";
+          notifyListeners();
+        }
+      });
     } catch (e) {
       _isLoading = false;
       _errorMessage = e.toString();
@@ -206,6 +217,7 @@ class PurchaseNotifier extends ChangeNotifier {
 
   @override
   void dispose() {
+    _restoreTimeout?.cancel();
     _subscription?.cancel();
     super.dispose();
   }

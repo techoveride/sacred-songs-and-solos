@@ -68,7 +68,7 @@ void main() async {
 
   // Initialize SQLite database and load hymns
   final dbHelper = DatabaseHelper();
-  await dbHelper.initDB();
+  await dbHelper.getDB;
   globals.defaultHymn = await dbHelper.getHymnsList();
 
   // Non-blocking background sync check
