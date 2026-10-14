@@ -82,11 +82,10 @@ flutter_native_splash:
   color: "#ffffff"
   android_12:
     # Android 12+ draws a centred icon inside a circle, so use the app icon.
-    image: images/main_icon.png
-    # Outer area uses the app's default (Sunset Warmth) colour; the icon
-    # circle stays white because main_icon.png has a white background.
+    # 1152x1152 transparent canvas with the logo inside the 768px safe circle,
+    # so no icon background circle is needed.
+    image: images/splash_android12.png
     color: "#FF5722"
-    icon_background_color: "#FFFFFF"
 
 
 
