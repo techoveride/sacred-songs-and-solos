@@ -28,6 +28,9 @@ class FavHymnListingState extends State<FavHymnListing> {
   List<Hymns> _favHymnList = [];
   bool _isLoading = true;
   String _currentSort = 'number';
+
+  /// Active sort order ('number' or 'title'), shown as selected in the sort dialog.
+  String get currentSort => _currentSort;
   String _currentQuery = '';
 
   final ScrollController _scrollControl = ScrollController();
