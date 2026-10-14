@@ -1,3 +1,4 @@
+import 'package:hymn_book/util/version_utils.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -395,13 +396,7 @@ class _MyDrawerState extends State<MyDrawer> {
       updateDialog(context);
     } else {
       //Get Current installed version of app
-      double defaultVersion =
-          double.parse(globals.app_version.trim().replaceAll(".", ""));
-//      print("default :$defaultVersion");
-      double newVersion =
-          double.parse(globals.app_update.trim().replaceAll(".", ""));
-//      print(newVersion);
-      if (newVersion > defaultVersion) {
+      if (isNewerVersion(globals.app_update, globals.app_version)) {
         _showVersionDialog(context);
       } else {
         _showVersionUpdatedDialog(context);
@@ -422,7 +417,6 @@ class _MyDrawerState extends State<MyDrawer> {
     Platform.isAndroid
         ? url = globals.PLAY_STORE_URL
         : url = globals.APP_STORE_URL;
-    Share.share(
-        "Worship God in Awe\nInstall Sacred Songs & Solos app and enjoy the free tunes attached to each hymn.\nGet it here: \n $url");
+    SharePlus.instance.share(ShareParams(text: "Worship God in Awe\nInstall Sacred Songs & Solos app and enjoy the free tunes attached to each hymn.\nGet it here: \n $url"));
   }
 }

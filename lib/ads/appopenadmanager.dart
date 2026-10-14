@@ -25,8 +25,7 @@ class AppOpenAdManager {
 
     AppOpenAd.load(
       adUnitId: AdHelper.appOpenAdUnitId,
-      orientation: AppOpenAd.orientationPortrait,
-      request: const AdRequest(),
+      request: const AdRequest(nonPersonalizedAds: true),
       adLoadCallback: AppOpenAdLoadCallback(
         onAdLoaded: (ad) {
           if (kDebugMode) {

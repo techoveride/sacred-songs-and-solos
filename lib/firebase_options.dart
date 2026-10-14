@@ -29,10 +29,7 @@ class DefaultFirebaseOptions {
       case TargetPlatform.windows:
         return web;
       case TargetPlatform.linux:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for linux - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       default:
         throw UnsupportedError(
           'DefaultFirebaseOptions are not supported for this platform.',
@@ -74,5 +71,15 @@ class DefaultFirebaseOptions {
     storageBucket: 'hymn-book-690dd.firebasestorage.app',
     iosClientId: '230343352269-ea30q9evuqjcp8rf7284i7p6t25k1oje.apps.googleusercontent.com',
     iosBundleId: 'com.hymnestry.sacredSongsAndSolos',
+  );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyBzdpyQrkTG6WbR7WKDbOXYOia48a6iVhI',
+    appId: '1:230343352269:web:a37ded149f3d599176ee84',
+    messagingSenderId: '230343352269',
+    projectId: 'hymn-book-690dd',
+    authDomain: 'hymn-book-690dd.firebaseapp.com',
+    storageBucket: 'hymn-book-690dd.firebasestorage.app',
+    measurementId: 'G-NQSW4JX9ME',
   );
 }

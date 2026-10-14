@@ -258,10 +258,7 @@ class HymnDetailsState extends State<HymnDetails> with WidgetsBindingObserver {
   }
 
   void shareIntent() {
-    Share.share(
-      "Title: ${widget.hymns.title}\n\n${widget.hymns.lyric}\n\nShared from Sacred Songs & Solos",
-      subject: widget.hymns.title,
-    );
+    SharePlus.instance.share(ShareParams(text: "Title: ${widget.hymns.title}\n\n${widget.hymns.lyric}\n\nShared from Sacred Songs & Solos", subject: widget.hymns.title));
   }
 
   String lyricOptimiser(String lyric) {

@@ -6,6 +6,8 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../state/purchase_notifier.dart';
 import 'ad_helper.dart';
 
+/// Anchored adaptive banner sized to the width of the pane it is placed in
+/// (not the whole screen), so it also fits split/tablet layouts.
 class AnchoredAdaptiveAd extends StatefulWidget {
   const AnchoredAdaptiveAd({Key? key}) : super(key: key);
 
@@ -14,120 +16,111 @@ class AnchoredAdaptiveAd extends StatefulWidget {
 }
 
 class _AnchoredAdaptiveAdState extends State<AnchoredAdaptiveAd> {
-  BannerAd? _anchoredAdaptiveAd;
+  BannerAd? _ad;
   bool _isLoaded = false;
-  late Orientation _currentOrientation;
-  double adHeight = 0.0;
+  int? _loadedWidth;
+  int? _loadingWidth;
 
-  void closeBanner() {
-    if (_isLoaded) {
-      _anchoredAdaptiveAd?.dispose();
-    }
-  }
+  bool get _isMobile => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _currentOrientation = MediaQuery.of(context).orientation;
-    _loadAd();
+  void dispose() {
+    _ad?.dispose();
+    _ad = null;
+    super.dispose();
   }
 
-  /// Load another ad, disposing of the current ad if there is one.
-  Future<void> _loadAd() async {
-    final isMobile = !kIsWeb && (Platform.isAndroid || Platform.isIOS);
-    if (!isMobile || PurchaseNotifier.instance.isPro) {
-      await _anchoredAdaptiveAd?.dispose();
-      if (mounted) {
-        setState(() {
-          _anchoredAdaptiveAd = null;
-          _isLoaded = false;
-        });
-      }
-      return;
-    }
+  void _releaseAd() {
+    _ad?.dispose();
+    _ad = null;
+    _isLoaded = false;
+    _loadedWidth = null;
+  }
 
-    await _anchoredAdaptiveAd?.dispose();
-    setState(() {
-      _anchoredAdaptiveAd = null;
-      _isLoaded = false;
-    });
+  /// Loads a banner sized for [width], replacing any existing one.
+  Future<void> _loadAd(int width) async {
+    if (!_isMobile || width <= 0 || PurchaseNotifier.instance.isPro) return;
+    if (_loadingWidth == width || _loadedWidth == width) return;
+    _loadingWidth = width;
 
     final AnchoredAdaptiveBannerAdSize? size =
-        await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
-            MediaQuery.of(context).size.width.truncate());
-
+        await AdSize.getAnchoredAdaptiveBannerAdSize(
+            MediaQuery.orientationOf(context), width);
+    if (!mounted || _loadingWidth != width) return;
     if (size == null) {
       debugPrint('Unable to get height of anchored banner.');
+      _loadingWidth = null;
       return;
     }
 
-    _anchoredAdaptiveAd = BannerAd(
+    _releaseAd();
+    if (mounted) setState(() {});
+
+    final ad = BannerAd(
       adUnitId: AdHelper.bannerAdUnitId,
       size: size,
       request: const AdRequest(nonPersonalizedAds: true),
       listener: BannerAdListener(
-        onAdLoaded: (Ad ad) {
-          if (kDebugMode) {
-            print('$ad loaded: ${ad.responseInfo}');
+        onAdLoaded: (Ad loaded) {
+          if (!mounted || _ad != loaded) {
+            loaded.dispose();
+            return;
           }
           setState(() {
-            // When the ad is loaded, get the ad size and use it to set
-            // the height of the ad container.
-            _anchoredAdaptiveAd = ad as BannerAd;
             _isLoaded = true;
-            adHeight = _anchoredAdaptiveAd!.size.height.toDouble();
+            _loadedWidth = width;
+            _loadingWidth = null;
           });
         },
-        onAdFailedToLoad: (Ad ad, LoadAdError error) {
+        onAdFailedToLoad: (Ad failed, LoadAdError error) {
           debugPrint('Anchored adaptive banner failedToLoad: $error');
-          ad.dispose();
+          failed.dispose();
+          if (_ad == failed) _ad = null;
+          _loadingWidth = null;
         },
       ),
     );
-    return _anchoredAdaptiveAd!.load();
-  }
-
-  /// Gets a widget containing the ad, if one is loaded.
-  ///
-  /// Returns an empty container if no ad is loaded, or the orientation
-  /// has changed. Also loads a new ad if the orientation changes.
-  Widget _getAdWidget() {
-    return OrientationBuilder(
-      builder: (context, orientation) {
-        if (_currentOrientation == orientation &&
-            _anchoredAdaptiveAd != null &&
-            _isLoaded) {
-          return Container(
-            color: Colors.transparent,
-            width: _anchoredAdaptiveAd!.size.width.toDouble(),
-            height: _anchoredAdaptiveAd!.size.height.toDouble(),
-            child: AdWidget(ad: _anchoredAdaptiveAd!),
-          );
-        }
-        // Reload the ad if the orientation changes.
-        if (_currentOrientation != orientation) {
-          _currentOrientation = orientation;
-          _loadAd();
-        }
-        return Container();
-      },
-    );
+    _ad = ad;
+    await ad.load();
   }
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = !kIsWeb && (Platform.isAndroid || Platform.isIOS);
-    if (!isMobile) {
-      return const SizedBox.shrink();
-    }
+    if (!_isMobile) return const SizedBox.shrink();
 
     return ListenableBuilder(
       listenable: PurchaseNotifier.instance,
       builder: (context, _) {
-        if (PurchaseNotifier.instance.isPro || !_isLoaded || _anchoredAdaptiveAd == null) {
+        if (PurchaseNotifier.instance.isPro) {
+          if (_ad != null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) setState(_releaseAd);
+            });
+          }
           return const SizedBox.shrink();
         }
-        return SizedBox(height: adHeight + 4, child: _getAdWidget());
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth.isFinite
+                ? constraints.maxWidth.truncate()
+                : MediaQuery.sizeOf(context).width.truncate();
+            // Reload when the pane width (rotation, split view) changes.
+            if (_loadedWidth != width && _loadingWidth != width) {
+              WidgetsBinding.instance
+                  .addPostFrameCallback((_) => _loadAd(width));
+            }
+            final ad = _ad;
+            if (!_isLoaded || ad == null) return const SizedBox.shrink();
+            return SizedBox(
+              width: ad.size.width.toDouble(),
+              height: ad.size.height.toDouble() + 4,
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: AdWidget(ad: ad),
+              ),
+            );
+          },
+        );
       },
     );
   }

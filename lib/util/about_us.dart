@@ -11,9 +11,7 @@ class AboutUs extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final String appVersion = globals.app_version.isNotEmpty
-        ? globals.app_version
-        : "1.2.1";
+    final String appVersion = globals.app_version;
 
     return Scaffold(
       appBar: AppBar(

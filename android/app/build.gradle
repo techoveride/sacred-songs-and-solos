@@ -48,7 +48,7 @@ android {
     defaultConfig {
         applicationId "com.hymnestry.sacred_songs_and_solos"
         minSdkVersion flutter.minSdkVersion
-        targetSdkVersion 33
+        targetSdkVersion 36
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
         multiDexEnabled true
@@ -56,10 +56,10 @@ android {
 
     signingConfigs {
         release {
-            keyAlias keystoreProperties['keyAlias']
-            keyPassword keystoreProperties['keyPassword']
-            storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
-            storePassword keystoreProperties['storePassword']
+            keyAlias (keystoreProperties.getProperty('keyAlias') ?: keystoreProperties['keyAlias'])
+            keyPassword (keystoreProperties.getProperty('keyPassword') ?: keystoreProperties['keyPassword'])
+            storeFile (keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null)
+            storePassword (keystoreProperties.getProperty('storePassword') ?: keystoreProperties.getProperty('\ufeffstorePassword') ?: keystoreProperties['storePassword'])
         }
     }
 

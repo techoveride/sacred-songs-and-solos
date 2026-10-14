@@ -31,7 +31,7 @@ class HymnSyncService {
 
   // Default fallback URL if Remote Config key is empty
   static const String fallbackSyncEndpoint =
-      "https://raw.githubusercontent.com/hymnestry/hymns-manifest/main/hymn_updates.json";
+      "https://hymnestry.techoveridehub.com/hymn_updates.json";
 
   final DatabaseHelper _dbHelper = DatabaseHelper();
 

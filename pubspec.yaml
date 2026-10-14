@@ -15,7 +15,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 1.2.1+13
+version: 1.0.7+9
 
 environment:
   sdk: ">=2.17.6 <4.0.0"
@@ -44,15 +44,15 @@ dependencies:
   draggable_scrollbar: ^0.1.0
   audioplayers: ^5.2.1
   firebase_remote_config: ^3.0.10
-  flutter_inappwebview: ^6.0.0
   clipboard: ^0.1.3
   firebase_analytics: ^10.1.1
   firebase_core: ^2.5.0
-  google_mobile_ads: ^2.3.0
+  google_mobile_ads: ^9.1.0
   in_app_update: ^4.0.1
   share_plus: ^13.3.0
   wakelock_plus: ^1.8.0
   in_app_purchase: ^3.3.1
+  package_info_plus: ^10.1.0
 
 
 dev_dependencies:
@@ -80,7 +80,13 @@ flutter_icons:
 flutter_native_splash:
   image: images/splash.png
   color: "#ffffff"
-  fill: true
+  android_12:
+    # Android 12+ draws a centred icon inside a circle, so use the app icon.
+    image: images/main_icon.png
+    # Outer area uses the app's default (Sunset Warmth) colour; the icon
+    # circle stays white because main_icon.png has a white background.
+    color: "#FF5722"
+    icon_background_color: "#FFFFFF"
 
 
 

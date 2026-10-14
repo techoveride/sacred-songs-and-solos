@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_email_sender/flutter_email_sender.dart';
-import 'package:hymn_book/model/webview.dart';
 import 'package:share_plus/share_plus.dart';
 
 class SupportUs extends StatelessWidget {
   const SupportUs({super.key});
 
-  static const String flutterWaveGateWay = "https://flutterwave.com/pay/yakubububamagc";
-  static const String payPalGateWay = "https://www.paypal.com/myaccount/transfer/homepage";
+
 
   @override
   Widget build(BuildContext context) {
@@ -93,45 +91,7 @@ class SupportUs extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // 2. Financial Donation (Flutterwave)
-          _buildActionCard(
-            context: context,
-            icon: Icons.credit_card_outlined,
-            iconColor: Colors.orange[800]!,
-            title: "Donate via Flutterwave",
-            description: "Support server maintenance, database updates, and continuous app development. Supports debit cards, bank transfers, and mobile money.",
-            buttonLabel: "Donate with Flutterwave",
-            buttonIcon: Icons.open_in_new,
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const PaymentWebView(url: flutterWaveGateWay),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 12),
-
-          // 3. PayPal Donation
-          _buildActionCard(
-            context: context,
-            icon: Icons.account_balance_wallet_outlined,
-            iconColor: Colors.blue[800]!,
-            title: "Donate via PayPal",
-            description: "For international supporters and partners who prefer donating securely through PayPal.",
-            buttonLabel: "Donate with PayPal",
-            buttonIcon: Icons.payment,
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const PaymentWebView(url: payPalGateWay),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 12),
-
-          // 4. Church Custom App Requests
+          // 2. Church Custom App Requests
           _buildActionCard(
             context: context,
             icon: Icons.church_outlined,
@@ -154,10 +114,7 @@ class SupportUs extends StatelessWidget {
             buttonLabel: "Share App with Others",
             buttonIcon: Icons.share,
             onPressed: () {
-              Share.share(
-                "I use Sacred Songs & Solos (+Tunes) for worship and choir singing. Download it here: https://hymnestry.techoveridehub.com/",
-                subject: "Sacred Songs & Solos Hymn Book App",
-              );
+              SharePlus.instance.share(ShareParams(text: "I use Sacred Songs & Solos (+Tunes) for worship and choir singing. Download it here: https://hymnestry.techoveridehub.com/", subject: "Sacred Songs & Solos Hymn Book App"));
             },
           ),
           const SizedBox(height: 24),

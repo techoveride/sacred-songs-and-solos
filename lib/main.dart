@@ -1,3 +1,5 @@
+import 'ads/consent_manager.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -28,6 +30,10 @@ void main() async {
   final isMobile = !kIsWeb && (Platform.isAndroid || Platform.isIOS);
   if (isMobile) {
     try {
+      await ConsentManager.instance.gatherConsent();
+      if (!await ConsentManager.instance.canRequestAds()) {
+        throw StateError('Ad consent not granted; skipping ads init');
+      }
       await MobileAds.instance.initialize();
       await MobileAds.instance.updateRequestConfiguration(RequestConfiguration(
         testDeviceIds: [
@@ -57,6 +63,8 @@ void main() async {
       debugPrint("Firebase not initialized: $e");
     }
   }
+
+  globals.app_version = (await PackageInfo.fromPlatform()).version;
 
   // Initialize SQLite database and load hymns
   final dbHelper = DatabaseHelper();

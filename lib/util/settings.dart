@@ -3,6 +3,8 @@ import 'package:hymn_book/model/globals.dart' as globals;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../ads/ad_helper.dart';
+import '../ads/consent_manager.dart';
 import '../state/purchase_notifier.dart';
 import '../state/reading_settings_notifier.dart';
 import 'app_dialog.dart';
@@ -16,6 +18,17 @@ class Settings extends StatefulWidget {
 }
 
 class _SettingsState extends State<Settings> {
+  bool _privacyOptionsRequired = false;
+
+  Future<void> _loadPrivacyOptionsRequired() async {
+    if (!AdHelper.isSupportedPlatform) return;
+    try {
+      final required = await ConsentManager.instance.isPrivacyOptionsRequired();
+      if (mounted) setState(() => _privacyOptionsRequired = required);
+    } catch (e) {
+      debugPrint("Privacy options check failed: $e");
+    }
+  }
   String _fontRadioSelected = '18.0';
   String _lineRadioSelected = '1.2';
   String _bgRadioSelected = 'white';
@@ -30,6 +43,7 @@ class _SettingsState extends State<Settings> {
   @override
   void initState() {
     super.initState();
+    _loadPrivacyOptionsRequired();
     initialisePrefs();
   }
 
@@ -807,6 +821,18 @@ class _SettingsState extends State<Settings> {
           const Divider(
             thickness: 2.0,
           ),
+          if (_privacyOptionsRequired) ...[
+            ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: const Text("Ad Privacy Settings",
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: const Text("Review or change your ad consent choice"),
+              onTap: () => ConsentManager.instance.showPrivacyOptions(),
+            ),
+            const Divider(
+              thickness: 2.0,
+            ),
+          ],
           ListenableBuilder(
             listenable: PurchaseNotifier.instance,
             builder: (context, _) {

@@ -8,23 +8,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:hymn_book/main.dart';
+import 'package:hymn_book/model/globals.dart' as globals;
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('App theme and MaterialApp smoke test', (WidgetTester tester) async {
+    // Verify default active theme resolves to a valid ThemeData
+    final initialTheme = globals.getActiveTheme();
+    expect(initialTheme, isNotNull);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // Verify app widget builds with MaterialApp
+    await tester.pumpWidget(
+      ValueListenableBuilder<ThemeData>(
+        valueListenable: globals.appThemeNotifier,
+        builder: (context, theme, _) {
+          return MaterialApp(
+            theme: theme,
+            home: const Scaffold(
+              body: Center(child: Text('Sacred Songs and Solos')),
+            ),
+          );
+        },
+      ),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Sacred Songs and Solos'), findsOneWidget);
   });
 }

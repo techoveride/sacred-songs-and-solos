@@ -78,6 +78,16 @@ class PurchaseNotifier extends ChangeNotifier {
             orElse: () => response.productDetails.first,
           );
         }
+
+        // Silently restore a previous lifetime purchase (reinstall / new device).
+        // Results arrive through the purchase stream as PurchaseStatus.restored.
+        if (!_isPro) {
+          try {
+            await _iap.restorePurchases();
+          } catch (e) {
+            debugPrint("Auto-restore skipped: $e");
+          }
+        }
       }
     } catch (e) {
       debugPrint("IAP initialization error: $e");

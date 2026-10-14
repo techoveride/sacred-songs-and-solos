@@ -1,3 +1,5 @@
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:hymn_book/util/version_utils.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -42,7 +44,6 @@ class _MasterDetailsScreenState extends State<MasterDetailsScreen>
   // static const AdRequest request = AdRequest(
   //   nonPersonalizedAds: true,
   // );
-  late Orientation _currentOrientation;
 
   //end Banner Ads
   // InterstitialAd? _interstitialAd;
@@ -599,10 +600,10 @@ class _MasterDetailsScreenState extends State<MasterDetailsScreen>
   // }
 
   void versionCheck() async {
-    // Current installed version of app (matches pubspec.yaml version)
-    const String currentVersionStr = "1.2.1";
-    globals.app_version = currentVersionStr.replaceAll(".", "");
-    double currentVersion = double.tryParse(globals.app_version) ?? 121.0;
+    if (globals.app_version.isEmpty) {
+      globals.app_version = (await PackageInfo.fromPlatform()).version;
+    }
+    final String currentVersionStr = globals.app_version;
     // Get Latest version info from firebase config
     final FirebaseRemoteConfig remoteConfig = FirebaseRemoteConfig.instance;
     try {
@@ -623,9 +624,7 @@ class _MasterDetailsScreenState extends State<MasterDetailsScreen>
       globals.app_update = remoteVersion;
 
       if (remoteVersion.isNotEmpty) {
-        double? newVersion =
-            double.tryParse(remoteVersion.trim().replaceAll(".", ""));
-        if (newVersion != null && newVersion > currentVersion) {
+        if (isNewerVersion(remoteVersion, currentVersionStr)) {
           _showVersionDialog();
         }
       }

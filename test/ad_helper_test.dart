@@ -38,6 +38,8 @@ void main() {
       final appIdRegex = RegExp(r'^ca-app-pub-\d+~\d+$');
 
       expect(appIdRegex.hasMatch(AdHelper.androidAppId), isTrue);
+      // Validate that banner ID also matches AdMob format
+      expect(bannerIdRegex.hasMatch(AdHelper.bannerAdUnitId), isTrue);
     });
   });
 }
