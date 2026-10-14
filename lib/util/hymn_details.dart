@@ -422,7 +422,8 @@ class HymnDetailsState extends State<HymnDetails> with WidgetsBindingObserver {
                 ),
               ],
             ),
-            bottomNavigationBar: const AnchoredAdaptiveAd(),
+            // No banner here: the tablet pane sits inside the main screen,
+            // which already shows one at the bottom.
           );
         }
 
