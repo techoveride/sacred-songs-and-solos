@@ -64,22 +64,8 @@ class PurchaseNotifier extends ChangeNotifier {
     );
 
     try {
-      _isStoreAvailable = await _iap.isAvailable();
+      await _loadStore();
       if (_isStoreAvailable) {
-        final ProductDetailsResponse response =
-            await _iap.queryProductDetails(_productIds);
-
-        if (response.notFoundIDs.isNotEmpty) {
-          debugPrint("IAP Products not found in store: ${response.notFoundIDs}");
-        }
-
-        if (response.productDetails.isNotEmpty) {
-          _proProduct = response.productDetails.firstWhere(
-            (p) => p.id == proProductId,
-            orElse: () => response.productDetails.first,
-          );
-        }
-
         // Silently restore a previous lifetime purchase (reinstall / new device).
         // Results arrive through the purchase stream as PurchaseStatus.restored.
         if (!_isPro) {
@@ -97,12 +83,56 @@ class PurchaseNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Connects to the store and loads the Pro product. Safe to call again,
+  /// e.g. when the app started offline.
+  Future<void> _loadStore() async {
+    try {
+      _isStoreAvailable = await _iap.isAvailable();
+      if (_isStoreAvailable) {
+        final ProductDetailsResponse response =
+            await _iap.queryProductDetails(_productIds);
+
+        if (response.notFoundIDs.isNotEmpty) {
+          debugPrint("IAP Products not found in store: ${response.notFoundIDs}");
+        }
+
+        for (final product in response.productDetails) {
+          if (product.id == proProductId) _proProduct = product;
+        }
+      }
+    } catch (e) {
+      debugPrint("IAP store loading error: $e");
+    }
+    notifyListeners();
+  }
+
   /// Initiates non-consumable purchase of the Pro tier.
   Future<bool> buyPro() async {
-    if (!isPlatformSupported || !_isStoreAvailable || _proProduct == null) {
-      _errorMessage = isPlatformSupported
-          ? "Store is currently unavailable. Please check your internet connection or ${Platform.isIOS ? 'App Store' : 'Play Store'} login."
-          : "In-app purchases are not supported on this platform.";
+    if (!isPlatformSupported) {
+      _errorMessage = "In-app purchases are not supported on this platform.";
+      notifyListeners();
+      return false;
+    }
+
+    // Retry if the store or product failed to load earlier (e.g. offline at launch).
+    if (!_isStoreAvailable || _proProduct == null) {
+      _isLoading = true;
+      _errorMessage = null;
+      notifyListeners();
+      await _loadStore();
+      _isLoading = false;
+    }
+
+    final storeName = Platform.isIOS ? 'App Store' : 'Google Play';
+    if (!_isStoreAvailable) {
+      _errorMessage =
+          "Can't reach $storeName. Please check your internet connection and that you're signed in to $storeName.";
+      notifyListeners();
+      return false;
+    }
+    if (_proProduct == null) {
+      _errorMessage =
+          "Pro isn't available to buy right now. Please make sure the app was installed from $storeName, then try again later.";
       notifyListeners();
       return false;
     }
