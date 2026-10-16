@@ -78,8 +78,10 @@ flutter_icons:
 
 #flutter splash
 flutter_native_splash:
-  image: images/splash.png
-  color: "#ffffff"
+  # Android < 12 / iOS: 1200x1600 so the image is never larger than the screen on
+  # any density (the old 3072x4096 file was cropped on phones). Edges blend into color.
+  image: images/splash_legacy.png
+  color: "#F15A24"
   android_12:
     # Android 12+ draws a centred icon inside a circle, so use the app icon.
     # 1152x1152 transparent canvas with the logo inside the 768px safe circle,

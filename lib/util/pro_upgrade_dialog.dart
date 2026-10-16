@@ -142,8 +142,10 @@ class ProUpgradeDialogContent extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                runSpacing: 6,
                 children: [
                   InkWell(
                     onTap: () => launchUrl(
