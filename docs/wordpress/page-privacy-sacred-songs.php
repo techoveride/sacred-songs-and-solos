@@ -185,7 +185,7 @@ get_header();
 <p>When you use <em>Report a Bug</em>, <em>Help</em>, <em>Contribute Melodies &amp; Tunes</em>, <em>Custom Church Hymn App</em> or <em>Contact Us</em>, the App opens your own email app with a message addressed to us. Nothing is sent unless you
   press send. We receive:</p>
 <ul>
-  <li>your email address and anything you write or attach;</li>
+  <li>your email address and anything you write or attach, including any screenshots or photos you choose to add to a bug report (up to 3 images, resized and compressed on your device first);</li>
   <li>for bug reports, basic diagnostic details added to the message: your platform (e.g. Android), app version,
     whether night mode is on, the active theme and the time of the report. You can see and remove these before
     sending.</li>
