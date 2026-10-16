@@ -197,8 +197,9 @@ get_header();
   your payment under the <a
     href="https://payments.google.com/payments/apis-secure/u/0/get_legal_document?ldo=0&amp;ldt=privacynotice"
     target="_blank" rel="noopener">Google Payments Privacy Notice</a>. We receive only confirmation that the
-  purchase was made; we never receive your card or bank details. Your purchase is linked to your Google account, so
-  you can restore it on a new device with <em>Restore Purchases</em>.</p>
+  purchase was made; we never receive your card or bank details. Your purchase is linked to your Google account:
+  the App checks your past Google Play purchases when it starts, so Pro is restored automatically on a new device,
+  and you can also use <em>Restore Purchases</em>. Promo codes are redeemed in the Google Play Store.</p>
 
 <h2>5. How we use information</h2>
 <ul>
