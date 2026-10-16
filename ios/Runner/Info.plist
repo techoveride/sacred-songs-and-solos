@@ -14,6 +14,8 @@
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 		<key>CFBundleInfoDictionaryVersion</key>
 		<string>6.0</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Attach screenshots or photos to your bug report.</string>
 		<key>CFBundleName</key>
 		<string>hymn_book</string>
 		<key>CFBundlePackageType</key>
