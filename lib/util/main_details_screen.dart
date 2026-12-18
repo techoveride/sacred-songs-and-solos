@@ -610,8 +610,8 @@ class _MasterDetailsScreenState extends State<MasterDetailsScreen>
     }
     final String currentVersionStr = globals.app_version;
     // Get Latest version info from firebase config
-    final FirebaseRemoteConfig remoteConfig = FirebaseRemoteConfig.instance;
     try {
+      final FirebaseRemoteConfig remoteConfig = FirebaseRemoteConfig.instance;
       await remoteConfig.setConfigSettings(RemoteConfigSettings(
         fetchTimeout: const Duration(seconds: 10),
         minimumFetchInterval: Duration.zero,

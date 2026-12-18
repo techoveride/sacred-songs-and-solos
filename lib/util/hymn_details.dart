@@ -7,6 +7,7 @@ import 'package:hymn_book/model/db_helper.dart';
 import 'package:hymn_book/model/globals.dart' as globals;
 import 'package:hymn_book/model/hymn.dart';
 import 'package:hymn_book/util/hymn_listing.dart';
+import 'package:hymn_book/util/scrolling_title.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -428,7 +429,7 @@ class HymnDetailsState extends State<HymnDetails> with WidgetsBindingObserver {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(widget.hymns.title),
+            title: ScrollingTitle(widget.hymns.title),
             actions: <Widget>[
               if (!widget.hymns.isUserComposed) ...[
                 IconButton(
