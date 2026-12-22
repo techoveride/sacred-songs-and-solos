@@ -45,3 +45,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Generated store/video assets that can be rebuilt with design/*/tools (see README)
+/design/store/screenshots/raw/
+/design/video/raw/
+/design/video/*.mp4
+/design/video/*.wav
